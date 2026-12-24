@@ -12,6 +12,9 @@ dotnet restore Citiz.slnx
 dotnet build Citiz.slnx -c Release --no-restore --nologo
 dotnet test Citiz.slnx -c Release --no-build --nologo
 
+echo "== Service worker (needs Node; CI always runs it)"
+if command -v node > /dev/null; then node --test tests/service-worker/service-worker.test.mjs; else echo "Node not found, skipped."; fi
+
 echo "== Content and language packs"
 dotnet run --project src/Citiz.Cli -c Release --no-build -- content validate
 dotnet run --project src/Citiz.Cli -c Release --no-build -- localization validate

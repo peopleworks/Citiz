@@ -43,6 +43,10 @@ jobs:
       - name: Test
         run: dotnet test Citiz.slnx -c Release --no-build --nologo --logger "trx;LogFileName=results.trx" --results-directory TestResults
 
+      # The offline copy of the app is JavaScript; the runner already has Node.
+      - name: Test the service worker
+        run: node --test tests/service-worker/service-worker.test.mjs
+
       - name: Validate content
         run: dotnet run --project src/Citiz.Cli -c Release --no-build -- content validate
 

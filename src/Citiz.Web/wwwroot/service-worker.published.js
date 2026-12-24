@@ -25,6 +25,10 @@ const manifestUrlList = self.assetsManifest.assets.map(asset => new URL(asset.ur
 // app) is cache-first, which is what makes it work offline.
 const networkFirst = [/\/content\/.*\.json$/, /\/i18n\/.*\.json$/];
 
+// How long a learner who already has a copy waits for a newer one. After this the copy is shown, and
+// the download goes on in the background so that the next load has it.
+const networkPatience = 4000;
+
 async function onInstall(event) {
   console.info('Citiz service worker: install');
   const assetsRequests = self.assetsManifest.assets
@@ -53,19 +57,7 @@ async function onFetch(event) {
   const cache = await caches.open(cacheName);
 
   if (networkFirst.some(pattern => pattern.test(event.request.url))) {
-    try {
-      const fresh = await fetch(event.request);
-      if (fresh.ok) {
-        await cache.put(event.request, fresh.clone());
-      }
-      return fresh;
-    } catch {
-      const cached = await cache.match(event.request);
-      if (cached) {
-        return cached;
-      }
-      throw new Error(`Citiz service worker: ${event.request.url} is not cached and the network is unavailable.`);
-    }
+    return freshOrCached(event, cache);
   }
 
   const shouldServeIndexHtml = event.request.mode === 'navigate'
@@ -73,4 +65,26 @@ async function onFetch(event) {
   const request = shouldServeIndexHtml ? 'index.html' : event.request;
   const cachedResponse = await cache.match(request);
   return cachedResponse || fetch(event.request);
+}
+
+// The network answering is not the same as the network having the file: a server error, a dropped
+// connection and a connection that never finishes all leave the learner with the copy they have.
+async function freshOrCached(event, cache) {
+  const download = fetch(event.request).then(async response => {
+    if (response.ok) {
+      await cache.put(event.request, response.clone());
+    }
+    return response;
+  });
+
+  const cached = await cache.match(event.request);
+  if (!cached) {
+    return download;
+  }
+
+  const attempt = download.catch(() => null);
+  event.waitUntil(attempt);
+  const patience = new Promise(resolve => setTimeout(resolve, networkPatience, null));
+  const fresh = await Promise.race([attempt, patience]);
+  return fresh?.ok ? fresh : cached;
 }
