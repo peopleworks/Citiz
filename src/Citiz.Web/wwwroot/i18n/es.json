@@ -58,6 +58,8 @@
 
   "privacy.local": "Funciona en tu dispositivo",
   "privacy.localTitle": "Citiz funciona por completo en tu dispositivo. Tu progreso se queda aquí y no se sube nada.",
+  "progress.notSaved": "Este dispositivo no le permitió a Citiz guardar tu progreso. Descárgalo en Configuración antes de cerrar esta página.",
+  "progress.kept": "Citiz encontró en este dispositivo un progreso guardado que no pudo leer. Lo apartó, no lo borró: puedes descargar esa copia en Configuración.",
 
   "footer.notice": "Herramienta educativa independiente. No está afiliada a USCIS. No es asesoría legal.",
 
@@ -239,6 +241,12 @@
   "settings.data": "Tus datos",
   "settings.dataHint": "Citiz guarda tu configuración y tu progreso en este dispositivo. No se sube nada. Puedes llevarte tu progreso o borrarlo.",
   "settings.export": "Descargar mi progreso",
+  "settings.restore": "Restaurar desde un archivo",
+  "settings.restored": "Añadido desde el archivo: {0}. Lo que ya tenías se conservó.",
+  "settings.restoreUnreadable": "Ese archivo no es progreso de Citiz. Elige el que obtuviste con «Descargar mi progreso».",
+  "settings.restoreNewer": "Ese archivo lo guardó una versión más nueva de Citiz. Recarga la página e inténtalo de nuevo.",
+  "settings.exportKept": "Descargar la copia que se apartó",
+  "settings.mayExpire": "Safari borra lo que guardó un sitio web si no lo abres por un tiempo. Añade Citiz a tu pantalla de inicio o descarga tu progreso de vez en cuando.",
   "settings.delete": "Borrar todo",
   "settings.deleteConfirm": "¿Borrar toda la configuración y el progreso de este dispositivo?",
   "settings.deleted": "Todos los datos de Citiz se borraron de este dispositivo.",

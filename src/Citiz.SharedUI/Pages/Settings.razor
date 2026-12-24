@@ -166,6 +166,14 @@
     <p class="muted small">@L.T("settings.dataHint")</p>
     <div class="row">
       <button type="button" class="button" @onclick="ExportAsync">@L.T("settings.export")</button>
+      <label class="button file-button">
+        @L.T("settings.restore")
+        <InputFile OnChange="RestoreAsync" accept=".json,application/json" class="sr-only" />
+      </label>
+      @if (Learner.HasKeptProgress)
+      {
+        <button type="button" class="button" @onclick="ExportKeptAsync">@L.T("settings.exportKept")</button>
+      }
       @if (!confirmingDelete)
       {
         <button type="button" class="button ghost" @onclick="() => confirmingDelete = true">@L.T("settings.delete")</button>
@@ -180,6 +188,14 @@
     @if (message is not null)
     {
       <p class="notice ok" role="status" style="margin-block-start: .75rem">@message</p>
+    }
+    @if (restoreError is not null)
+    {
+      <p class="notice bad" role="alert" style="margin-block-start: .75rem">@restoreError</p>
+    }
+    @if (storageMayExpire)
+    {
+      <p class="notice warn" style="margin-block-start: .75rem">@L.T("settings.mayExpire")</p>
     }
   </section>
 
@@ -257,6 +273,11 @@
   }
   private string? message;
   private string? error;
+  private string? restoreError;
+  private bool storageMayExpire;
+
+  // Every question and word of both tests, practised, is under 100 KB. A larger file is something else.
+  private const long MaxProgressFileBytes = 2 * 1024 * 1024;
 
   protected override async Task OnInitializedAsync()
   {
@@ -292,6 +313,7 @@
       speechIsLocal = false;
     }
 
+    storageMayExpire = await Browser.MayExpireAsync();
     StateHasChanged();
   }
 
@@ -357,9 +379,43 @@
 
   private Task ExportAsync() => Exporter.ExportAsync("citiz-progress.json", Learner.Export()).AsTask();
 
+  private async Task ExportKeptAsync()
+  {
+    if (await Learner.ExportKeptAsync() is { } kept)
+    {
+      await Exporter.ExportAsync("citiz-progress-kept.json", kept);
+    }
+  }
+
+  private async Task RestoreAsync(InputFileChangeEventArgs e)
+  {
+    message = null;
+    restoreError = null;
+
+    var status = ProgressReadStatus.Unreadable;
+    var items = 0;
+    if (e.File.Size <= MaxProgressFileBytes)
+    {
+      using var reader = new StreamReader(e.File.OpenReadStream(MaxProgressFileBytes));
+      (status, items) = await Learner.RestoreAsync(await reader.ReadToEndAsync());
+    }
+
+    if (status == ProgressReadStatus.Read)
+    {
+      message = L.T("settings.restored", items);
+    }
+    else
+    {
+      restoreError = L.T(status == ProgressReadStatus.NewerVersion ? "settings.restoreNewer" : "settings.restoreUnreadable");
+    }
+
+    await Browser.AnnounceAsync(message ?? restoreError!);
+  }
+
   private async Task DeleteAsync()
   {
     confirmingDelete = false;
+    restoreError = null;
     // "Delete everything" means everything: the packs on the device go too, so the confirmation
     // text and PRIVACY.md stay true.
     foreach (var pack in packs.Where(p => p.Status == AudioPackStatus.Ready))

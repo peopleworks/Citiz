@@ -11,8 +11,11 @@ public sealed class BrowserStorage(IJSRuntime js)
     /// <summary>Reads a localStorage value, or <c>null</c>.</summary>
     public ValueTask<string?> GetAsync(string key) => js.InvokeAsync<string?>("citiz.storage.get", key);
 
-    /// <summary>Writes a localStorage value.</summary>
-    public ValueTask SetAsync(string key, string value) => js.InvokeVoidAsync("citiz.storage.set", key, value);
+    /// <summary>Writes a localStorage value. <c>false</c> when the browser refused it: storage full, blocked or disabled.</summary>
+    public ValueTask<bool> SetAsync(string key, string value) => js.InvokeAsync<bool>("citiz.storage.set", key, value);
+
+    /// <summary>Whether this browser deletes what the site stored when it is not opened for a while (Safari, outside the home screen).</summary>
+    public ValueTask<bool> MayExpireAsync() => js.InvokeAsync<bool>("citiz.storage.mayExpire");
 
     /// <summary>Removes a localStorage value.</summary>
     public ValueTask RemoveAsync(string key) => js.InvokeVoidAsync("citiz.storage.remove", key);
