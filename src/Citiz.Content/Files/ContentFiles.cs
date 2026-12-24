@@ -181,6 +181,9 @@ public sealed class DynamicAnswerEntry
     /// <inheritdoc cref="Core.Exams.DynamicAnswer.VerifiedOn"/>
     public DateOnly? VerifiedOn { get; set; }
 
+    /// <inheritdoc cref="Core.Exams.DynamicAnswer.ChangeExpectedOn"/>
+    public DateOnly? ChangeExpectedOn { get; set; }
+
     /// <inheritdoc cref="Core.Exams.DynamicAnswer.LookupHint"/>
     public string? LookupHint { get; set; }
 

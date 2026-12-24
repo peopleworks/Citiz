@@ -21,6 +21,7 @@
           "acceptedAnswers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
           "since": { "$ref": "common.schema.json#/$defs/nullableDate" },
           "verifiedOn": { "$ref": "common.schema.json#/$defs/nullableDate" },
+          "changeExpectedOn": { "$ref": "common.schema.json#/$defs/nullableDate", "description": "The next date the office is filled again, when the calendar already says so. From that date, an entry verified before it is shown as unconfirmed." },
           "lookupHint": { "type": ["string", "null"], "description": "Where the learner finds their own answer, for state and district scope." },
           "reviewStatus": { "$ref": "common.schema.json#/$defs/reviewStatus" },
           "sources": { "$ref": "common.schema.json#/$defs/sources" }

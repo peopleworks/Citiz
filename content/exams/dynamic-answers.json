@@ -9,6 +9,7 @@
       "acceptedAnswers": ["Donald J. Trump", "Donald Trump", "Trump"],
       "since": "2025-01-20",
       "verifiedOn": "2026-09-01",
+      "changeExpectedOn": "2029-01-20",
       "lookupHint": null,
       "reviewStatus": "approved",
       "sources": [
@@ -36,6 +37,7 @@
       "acceptedAnswers": ["JD Vance", "Vance"],
       "since": "2025-01-20",
       "verifiedOn": "2026-09-01",
+      "changeExpectedOn": "2029-01-20",
       "lookupHint": null,
       "reviewStatus": "approved",
       "sources": [
@@ -63,6 +65,7 @@
       "acceptedAnswers": ["Mike Johnson", "Johnson", "James Michael Johnson"],
       "since": "2023-10-25",
       "verifiedOn": "2026-09-01",
+      "changeExpectedOn": "2027-01-03",
       "lookupHint": null,
       "reviewStatus": "approved",
       "sources": [
@@ -144,6 +147,7 @@
       "acceptedAnswers": ["Republican (Party)"],
       "since": "2025-01-20",
       "verifiedOn": "2026-09-01",
+      "changeExpectedOn": "2029-01-20",
       "lookupHint": null,
       "reviewStatus": "approved",
       "sources": [
@@ -171,6 +175,7 @@
       "acceptedAnswers": [],
       "since": null,
       "verifiedOn": "2026-09-01",
+      "changeExpectedOn": "2027-01-03",
       "lookupHint": "Find your state's two U.S. senators at senate.gov/senators. Residents of the District of Columbia and of U.S. territories answer that they have no U.S. senators.",
       "reviewStatus": "approved",
       "sources": [
@@ -191,6 +196,7 @@
       "acceptedAnswers": [],
       "since": null,
       "verifiedOn": "2026-09-01",
+      "changeExpectedOn": "2027-01-03",
       "lookupHint": "Find your U.S. representative by ZIP code at house.gov/representatives/find-your-representative. Residents of territories may name their Delegate or Resident Commissioner, or state that the territory has no voting representative.",
       "reviewStatus": "approved",
       "sources": [

@@ -99,7 +99,8 @@ public static class ContentMapper
                 entry.VerifiedOn,
                 Optional(entry.LookupHint),
                 ToReviewStatus(entry.ReviewStatus, path, where),
-                ToSources(entry.Sources, path, where));
+                ToSources(entry.Sources, path, where),
+                entry.ChangeExpectedOn);
 
             if (!result.TryAdd(key, answer))
             {

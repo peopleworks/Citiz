@@ -82,7 +82,8 @@ Transcribed 2026-08-25 from the official lists (2025 from the 2020 wording) and 
    [`content/README.md`](../README.md)); if the change is substantive, say so in the pull request.
 3. Open *Check for Test Updates*, whitehouse.gov/administration, speaker.gov and
    supremecourt.gov/about/biographies.aspx; update `holder`, `acceptedAnswers`, `since` in
-   `dynamic-answers.json` if an office changed hands.
+   `dynamic-answers.json` if an office changed hands. An entry with `changeExpectedOn` in the past
+   states no answer in the app until you do this; when you verify it, set the next date too.
 4. Set `verifiedOn` to today's date on every source you actually opened, keep `reviewStatus` at
    `approved` (or set it back to `needs-review` for anything you could not confirm), and run
    `dotnet run --project src/Citiz.Cli -- content validate` and `dotnet test`.

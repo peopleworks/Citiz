@@ -54,7 +54,7 @@ public static class ExamCommands
         var random = seedText is null ? Random.Shared : new Random(int.Parse(seedText, CultureInfo.InvariantCulture));
 
         var bank = await repository.GetQuestionBankAsync(version.Id);
-        var dynamicAnswers = await repository.GetDynamicAnswersAsync();
+        var dynamicAnswers = (await repository.GetDynamicAnswersAsync()).AsOf(DateOnly.FromDateTime(DateTime.Now));
 
         ExamSession session;
         try
@@ -94,8 +94,10 @@ public static class ExamCommands
 
             if (answers.Count == 0)
             {
-                var hint = question.DynamicAnswerKey is { } key && dynamicAnswers.TryGetValue(key, out var dynamic) ? dynamic.LookupHint : null;
-                ConsoleOutput.Warning("  The answer depends on where you live, so Citiz cannot check it." + (hint is null ? string.Empty : $" {hint}"));
+                var dynamic = question.DynamicAnswerKey is { } key ? dynamicAnswers.GetValueOrDefault(key) : null;
+                ConsoleOutput.Warning(dynamic?.LastVerifiedHolder is { } last
+                    ? $"  This answer was due to change on {dynamic.ChangeExpectedOn:yyyy-MM-dd} and has not been verified since, so Citiz cannot check it. Last verified: {last}. See {dynamic.Sources[^1].Url}"
+                    : "  The answer depends on where you live, so Citiz cannot check it." + (dynamic?.LookupHint is null ? string.Empty : $" {dynamic.LookupHint}"));
                 Console.Write("  Was your answer correct? [y/N] ");
                 correct = Console.ReadLine()?.Trim().StartsWith('y') == true;
             }
