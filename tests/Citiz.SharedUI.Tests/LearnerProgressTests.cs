@@ -35,7 +35,7 @@ public sealed class LearnerProgressTests
         Assert.True(learner.HasKeptProgress);
         Assert.Equal(original, _browser.Storage[KeptKey]);
         Assert.Equal(original, await learner.ExportKeptAsync());
-        Assert.Equal(1, Stored().Items.Count);
+        Assert.Single(Stored().Items);
         Assert.False(learner.ProgressNotSaved);
 
         // Told once; the next visit only offers the copy in Settings.
@@ -94,7 +94,7 @@ public sealed class LearnerProgressTests
         await learner.RecordAsync("2025-001", true);
 
         Assert.True(learner.ProgressNotSaved);
-        Assert.Equal(1, ProgressSnapshot.Read(learner.Export()).Snapshot.Items.Count);
+        Assert.Single(ProgressSnapshot.Read(learner.Export()).Snapshot.Items);
 
         _browser.Capacity = int.MaxValue;
         await learner.RecordAsync("2025-002", true);
