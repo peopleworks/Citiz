@@ -71,6 +71,10 @@ The layout is in the [README](README.md#the-layout). The rules that matter:
   `dotnet format Citiz.slnx` fixes style; CI verifies it.
 - **Public surface is documented.** Every public type and member in `src/` libraries has an XML doc
   comment that says what it is *for*, not just what it is called.
+- **A learner's progress has no other copy.** Read before writing, never replace what could not be read
+  (`ProgressSnapshot.Read` says which case it is), and tell the learner when saving fails.
+- **A fact that will stop being true on a known date carries the date** (`changeExpectedOn`). Do not rely
+  on somebody remembering.
 - **Every behaviour change lands with a test.** The exam rules in particular: a change to how a
   version is chosen or a sitting is scored needs a test that a reader can match against the USCIS
   rule it implements.

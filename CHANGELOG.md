@@ -7,6 +7,26 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+From the reverse evaluation of December 2026
+([`Docs/Audits/2026-12-reverse-evaluation.md`](Docs/Audits/2026-12-reverse-evaluation.md)).
+
+- **`main` could not build or publish** since 14 December 2026, because of a known vulnerability in
+  `Microsoft.Extensions.Validation` 10.0.14. The packages are on 10.0.16, and Dependabot no longer mixes a
+  security patch with a move to the next major version (#23).
+- **An officeholder's name stops being stated once the date it can change has passed.** Entries in
+  `dynamic-answers.json` can carry `changeExpectedOn`; the learner is told 60 days ahead, and from that
+  day, until someone verifies the entry again, the app shows who was last verified, links the official
+  page and does not grade against the old name. Recorded for the new Congress (January 3, 2027) and the
+  next inauguration (January 20, 2029) (#24).
+- **Progress is never deleted without a word.** Progress that cannot be read is set aside and comes back
+  when it can be; two open tabs keep what each one practised; a full or blocked store is announced; and
+  *Restore from a file* loads what *Download my progress* saved. Safari users outside the home screen are
+  told that Safari deletes what a site stored (#25).
+- **The streak, the week, the passport and "due for review"** count the days that were practised and the
+  questions of the learner's test, not the last time each card was seen nor the vocabulary words (#26).
+- **The copy on the device is used when the server answers with an error or never finishes**, not only
+  when there is no network. The service worker has tests now (#27).
+
 Nine must-fix items from an independent pre-release audit of `main` (4 October 2026), which checked
 the content against USCIS sources (all correct) and then the way the app grades it (not correct).
 
