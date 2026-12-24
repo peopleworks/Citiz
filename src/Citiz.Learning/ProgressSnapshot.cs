@@ -10,7 +10,8 @@ namespace Citiz.Learning;
 /// </summary>
 /// <param name="Version">Schema version; currently <see cref="CurrentVersion"/>.</param>
 /// <param name="Items">Progress per item.</param>
-public sealed record ProgressSnapshot(int Version, IReadOnlyList<ItemProgress> Items)
+/// <param name="Days">The days on which the learner practised, by their own calendar. <c>null</c> in snapshots written before days were kept.</param>
+public sealed record ProgressSnapshot(int Version, IReadOnlyList<ItemProgress> Items, IReadOnlyList<DateOnly>? Days = null)
 {
     /// <summary>The schema version written by this build.</summary>
     public const int CurrentVersion = 1;

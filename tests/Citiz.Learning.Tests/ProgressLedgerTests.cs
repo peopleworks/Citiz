@@ -132,6 +132,71 @@ public sealed class ProgressLedgerTests
     }
 
     [Fact]
+    public void Practising_the_same_cards_every_day_counts_every_day()
+    {
+        var ledger = new ProgressLedger();
+        for (var day = 0; day < 5; day++)
+        {
+            ledger.Record("2025-001", true, Day0.AddDays(day));
+            ledger.Record("2025-002", false, Day0.AddDays(day));
+        }
+
+        var today = DateOnly.FromDateTime(Day0.DateTime).AddDays(4);
+
+        Assert.Equal(5, ledger.StreakOn(today));
+        Assert.Equal(5, ledger.Days.Count);
+        Assert.Equal(5, new ProgressLedger(ProgressSnapshot.FromJson(ledger.ToSnapshot().ToJson())).StreakOn(today));
+    }
+
+    [Theory]
+    [InlineData(0, 3)] // practised today
+    [InlineData(1, 3)] // not yet today: the streak still stands
+    [InlineData(2, 0)] // a whole day went by
+    public void A_streak_stands_until_a_whole_day_goes_by(int daysLater, int expected)
+    {
+        var ledger = new ProgressLedger();
+        ledger.Record("a", true, Day0.AddDays(-2));
+        ledger.Record("b", true, Day0.AddDays(-1));
+        ledger.Record("c", true, Day0);
+
+        Assert.Equal(expected, ledger.StreakOn(DateOnly.FromDateTime(Day0.DateTime).AddDays(daysLater)));
+    }
+
+    [Fact]
+    public void The_day_is_the_learners_own_not_the_one_in_utc()
+    {
+        var ledger = new ProgressLedger();
+
+        ledger.Record("a", true, new DateTimeOffset(2026, 12, 24, 22, 30, 0, TimeSpan.FromHours(-5)));
+
+        Assert.Equal(new DateOnly(2026, 12, 24), Assert.Single(ledger.Days));
+    }
+
+    [Fact]
+    public void Progress_saved_before_days_were_kept_starts_from_the_last_practice_of_each_item()
+    {
+        var ledger = new ProgressLedger();
+        ledger.Record("a", true, Day0.AddDays(-1));
+        ledger.Record("b", true, Day0);
+        var old = ledger.ToSnapshot() with { Days = null };
+
+        Assert.Equal(2, new ProgressLedger(old).StreakOn(DateOnly.FromDateTime(Day0.DateTime)));
+    }
+
+    [Fact]
+    public void Merging_joins_the_days_of_both_copies()
+    {
+        var mine = new ProgressLedger();
+        mine.Record("a", true, Day0);
+        var theirs = new ProgressLedger();
+        theirs.Record("a", true, Day0.AddDays(-1));
+
+        mine.Merge(theirs.ToSnapshot());
+
+        Assert.Equal(2, mine.StreakOn(DateOnly.FromDateTime(Day0.DateTime)));
+    }
+
+    [Fact]
     public void Clear_forgets_everything()
     {
         var ledger = new ProgressLedger();
@@ -140,6 +205,7 @@ public sealed class ProgressLedgerTests
         ledger.Clear();
 
         Assert.Equal(0, ledger.SeenCount);
+        Assert.Empty(ledger.Days);
         Assert.Null(ledger.Get("a"));
     }
 }

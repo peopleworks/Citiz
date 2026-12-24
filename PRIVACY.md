@@ -35,7 +35,7 @@ Everything below is optional, is entered by you, and is kept only on the device 
 | The test version you chose (optional) | Same | `citiz.exam` |
 | Whether you use the 65/20 special consideration | To practice the 65/20 list and rules | `citiz.exam` |
 | Your interview date (optional) | To show how many days are left | `citiz.exam` |
-| Which questions and words you practiced, how many times, how well, and when they come back | Spaced review and your progress | `citiz.progress`; `citiz.progress.kept` if a saved copy could not be read and was set aside instead of deleted |
+| Which questions and words you practiced, how many times, how well, when they come back, and on which days you practiced | Spaced review and your progress | `citiz.progress`; `citiz.progress.kept` if a saved copy could not be read and was set aside instead of deleted |
 | Whether you dismissed the one-time offer to download audio | So the offer is not repeated | `citiz.audio.offer` |
 | Audio packs you downloaded (optional) | So questions and words play without a network | Browser Cache Storage on the web; the app's own data folder in the mobile and desktop apps |
 

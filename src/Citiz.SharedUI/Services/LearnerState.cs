@@ -165,7 +165,7 @@ public sealed class LearnerState(BrowserStorage storage, LocalizationService loc
     public async Task RecordAsync(string itemId, bool correct)
     {
         await TakeStoredProgressAsync();
-        Progress.Record(itemId, correct, DateTimeOffset.UtcNow);
+        Progress.Record(itemId, correct, DateTimeOffset.Now);
         await SaveProgressAsync();
     }
 
