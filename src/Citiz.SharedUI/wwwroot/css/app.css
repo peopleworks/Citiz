@@ -268,6 +268,9 @@ button, input, select { font: inherit; }
 .button.ghost:hover { background: var(--surface-2); }
 .button.small { min-height: 36px; padding: .3rem .75rem; font-size: .9rem; }
 .button.block { width: 100%; }
+/* A label that opens a file picker: the input itself is hidden, so its focus shows on the label. */
+.file-button { position: relative; }
+.file-button:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .segmented { display: inline-flex; flex-wrap: wrap; gap: .25rem; padding: .25rem; background: var(--surface-2); border-radius: var(--radius-sm); }
 .segmented button {

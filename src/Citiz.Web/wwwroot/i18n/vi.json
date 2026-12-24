@@ -58,6 +58,8 @@
 
   "privacy.local": "Chạy trên thiết bị của bạn",
   "privacy.localTitle": "Citiz chạy hoàn toàn trên thiết bị của bạn. Tiến độ của bạn ở lại đây và không có gì được tải lên.",
+  "progress.notSaved": "Thiết bị này không cho phép Citiz lưu tiến độ của bạn. Hãy tải xuống trong phần Cài đặt trước khi đóng trang này.",
+  "progress.kept": "Citiz tìm thấy tiến độ đã lưu trên thiết bị này nhưng không đọc được. Nó đã được để riêng, không bị xóa: bạn có thể tải bản sao đó xuống trong phần Cài đặt.",
 
   "footer.notice": "Công cụ giáo dục độc lập. Không liên kết với USCIS. Không phải tư vấn pháp lý.",
 
@@ -239,6 +241,12 @@
   "settings.data": "Dữ liệu của bạn",
   "settings.dataHint": "Citiz lưu cài đặt và tiến độ của bạn trong thiết bị này. Không có gì được tải lên. Bạn có thể mang tiến độ đi hoặc xóa nó.",
   "settings.export": "Tải xuống tiến độ của tôi",
+  "settings.restore": "Khôi phục từ tệp",
+  "settings.restored": "Đã thêm từ tệp: {0}. Những gì bạn đã có vẫn được giữ.",
+  "settings.restoreUnreadable": "Tệp đó không phải là tiến độ của Citiz. Hãy chọn tệp tiến độ mà bạn đã tải xuống.",
+  "settings.restoreNewer": "Tệp đó được lưu bởi một phiên bản Citiz mới hơn. Hãy tải lại trang và thử lại.",
+  "settings.exportKept": "Tải xuống bản sao đã để riêng",
+  "settings.mayExpire": "Safari sẽ xóa những gì một trang web đã lưu nếu bạn không mở trang đó một thời gian. Hãy thêm Citiz vào màn hình chính hoặc thỉnh thoảng tải tiến độ của bạn xuống.",
   "settings.delete": "Xóa tất cả",
   "settings.deleteConfirm": "Xóa toàn bộ cài đặt và tiến độ khỏi thiết bị này?",
   "settings.deleted": "Toàn bộ dữ liệu Citiz đã được xóa khỏi thiết bị này.",

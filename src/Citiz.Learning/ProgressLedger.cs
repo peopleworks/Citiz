@@ -56,6 +56,29 @@ public sealed class ProgressLedger
         return updated;
     }
 
+    /// <summary>
+    /// Adds another copy of the same learner's progress to this one: a second tab, or a file they saved.
+    /// Per item, the copy practised last wins; nothing is ever removed. Returns how many items changed.
+    /// </summary>
+    public int Merge(ProgressSnapshot other)
+    {
+        ArgumentNullException.ThrowIfNull(other);
+
+        var changed = 0;
+        foreach (var item in other.Items)
+        {
+            if (!_items.TryGetValue(item.ItemId, out var mine)
+                || item.LastPracticedAt > mine.LastPracticedAt
+                || (item.LastPracticedAt == mine.LastPracticedAt && item.Attempts > mine.Attempts))
+            {
+                _items[item.ItemId] = item;
+                changed++;
+            }
+        }
+
+        return changed;
+    }
+
     /// <summary>Items due for review at <paramref name="now"/>, most overdue first.</summary>
     public IReadOnlyList<ItemProgress> Due(DateTimeOffset now) =>
         _items.Values.Where(i => i.IsDue(now)).OrderBy(i => i.NextReviewAt).ToList();

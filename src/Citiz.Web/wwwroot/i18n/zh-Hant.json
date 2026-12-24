@@ -58,6 +58,8 @@
 
   "privacy.local": "在你的裝置上執行",
   "privacy.localTitle": "Citiz 完全在你的裝置中執行。你的學習進度只留在這裡，不會上傳任何內容。",
+  "progress.notSaved": "此裝置不允許 Citiz 儲存你的進度。請在關閉此頁面之前到設定中下載。",
+  "progress.kept": "Citiz 在此裝置上發現了無法讀取的已儲存進度。它已被另存，沒有刪除：你可以在設定中下載該副本。",
 
   "footer.notice": "獨立的教育工具。與 USCIS 無關。不是法律建議。",
 
@@ -239,6 +241,12 @@
   "settings.data": "你的資料",
   "settings.dataHint": "Citiz 把你的設定和學習進度存在這個裝置中。不會上傳任何內容。你可以把進度帶走，也可以刪除它。",
   "settings.export": "下載我的進度",
+  "settings.restore": "從檔案還原",
+  "settings.restored": "已從檔案加入：{0}。你原有的進度已保留。",
+  "settings.restoreUnreadable": "該檔案不是 Citiz 的進度檔案。請選擇你之前下載的進度檔案。",
+  "settings.restoreNewer": "該檔案由較新版本的 Citiz 儲存。請重新載入頁面後再試。",
+  "settings.exportKept": "下載已另存的副本",
+  "settings.mayExpire": "如果你一段時間沒有開啟某個網站，Safari 會刪除該網站儲存的內容。請將 Citiz 加入主畫面，或不時下載你的進度。",
   "settings.delete": "全部刪除",
   "settings.deleteConfirm": "要刪除這個裝置中的所有設定和進度嗎？",
   "settings.deleted": "Citiz 的所有資料已從這個裝置中刪除。",

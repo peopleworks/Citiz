@@ -1,0 +1,29 @@
+@inherits LocalizedComponentBase
+@inject LearnerState Learner
+
+@* The two things a learner must know about their progress without looking for them: it is not being
+   saved, or something was found that this version cannot read. *@
+@if (Learner.ProgressNotSaved)
+{
+  <p class="notice bad" role="alert" style="margin-block-end: 1.25rem">@L.T("progress.notSaved") <a href="settings">@L.T("nav.settings")</a></p>
+}
+@if (Learner.SetProgressAsideNow)
+{
+  <p class="notice warn" role="status" style="margin-block-end: 1.25rem">@L.T("progress.kept") <a href="settings">@L.T("nav.settings")</a></p>
+}
+
+@code {
+  protected override void OnInitialized()
+  {
+    base.OnInitialized();
+    Learner.Changed += OnLearnerChanged;
+  }
+
+  private void OnLearnerChanged() => _ = InvokeAsync(StateHasChanged);
+
+  public override void Dispose()
+  {
+    Learner.Changed -= OnLearnerChanged;
+    base.Dispose();
+  }
+}

@@ -20,5 +20,6 @@
     <Project Path="tests/Citiz.Learning.Tests/Citiz.Learning.Tests.csproj" />
     <Project Path="tests/Citiz.Games.Tests/Citiz.Games.Tests.csproj" />
     <Project Path="tests/Citiz.Localization.Tests/Citiz.Localization.Tests.csproj" />
+    <Project Path="tests/Citiz.SharedUI.Tests/Citiz.SharedUI.Tests.csproj" />
   </Folder>
 </Solution>

@@ -91,6 +91,46 @@ public sealed class ProgressLedgerTests
         Assert.Equal(0, new ProgressLedger(snapshot).SeenCount);
     }
 
+    [Theory]
+    [InlineData(null, ProgressReadStatus.Nothing)]
+    [InlineData("  ", ProgressReadStatus.Nothing)]
+    [InlineData("""{ "version": 1, "items": [] }""", ProgressReadStatus.Read)]
+    [InlineData("""{ "version": 99, "items": [] }""", ProgressReadStatus.NewerVersion)]
+    [InlineData("not json", ProgressReadStatus.Unreadable)]
+    [InlineData("null", ProgressReadStatus.Unreadable)]
+    [InlineData("""{ "items": [] }""", ProgressReadStatus.Unreadable)]
+    [InlineData("""{ "version": 1, "items": null }""", ProgressReadStatus.Unreadable)]
+    [InlineData("""{ "version": 1, "items": [null] }""", ProgressReadStatus.Unreadable)]
+    [InlineData("""{ "version": 1, "items": [{ "itemId": "q", "attempts": 1, "correct": 1, "streak": -1, "lastPracticedAt": "2026-12-01T00:00:00Z", "nextReviewAt": "2026-12-02T00:00:00Z" }] }""", ProgressReadStatus.Unreadable)]
+    public void Reading_says_whether_there_was_nothing_or_something_it_could_not_read(string? json, ProgressReadStatus expected)
+    {
+        var result = ProgressSnapshot.Read(json);
+
+        Assert.Equal(expected, result.Status);
+        Assert.Equal(expected is ProgressReadStatus.Unreadable or ProgressReadStatus.NewerVersion, result.MustBeKept);
+    }
+
+    [Fact]
+    public void Merging_another_copy_keeps_the_latest_practice_of_each_item_and_removes_nothing()
+    {
+        var mine = new ProgressLedger();
+        mine.Record("both, mine is newer", true, Day0.AddDays(2));
+        mine.Record("both, theirs is newer", true, Day0);
+        mine.Record("only mine", true, Day0);
+        var theirs = new ProgressLedger();
+        theirs.Record("both, mine is newer", false, Day0);
+        theirs.Record("both, theirs is newer", false, Day0.AddDays(2));
+        theirs.Record("only theirs", true, Day0);
+
+        var changed = mine.Merge(theirs.ToSnapshot());
+
+        Assert.Equal(2, changed);
+        Assert.Equal(4, mine.SeenCount);
+        Assert.Equal(1, mine.Get("both, mine is newer")!.Streak);
+        Assert.Equal(0, mine.Get("both, theirs is newer")!.Streak);
+        Assert.Equal(0, mine.Merge(theirs.ToSnapshot()));
+    }
+
     [Fact]
     public void Clear_forgets_everything()
     {
