@@ -58,6 +58,8 @@
 
   "privacy.local": "Tumatakbo sa device mo",
   "privacy.localTitle": "Tumatakbo nang buo ang Citiz sa device mo. Nananatili rito ang progreso mo at walang ina-upload.",
+  "progress.notSaved": "Hindi pinayagan ng device na ito ang Citiz na i-save ang iyong progreso. I-download ito sa Mga Setting bago mo isara ang pahinang ito.",
+  "progress.kept": "May nakitang naka-save na progreso ang Citiz sa device na ito na hindi nito mabasa. Itinabi ito, hindi binura: maaari mong i-download ang kopyang iyon sa Mga Setting.",
 
   "footer.notice": "Malayang kasangkapang pang-edukasyon. Hindi kaanib ng USCIS. Hindi legal na payo.",
 
@@ -239,6 +241,12 @@
   "settings.data": "Ang data mo",
   "settings.dataHint": "Itinatago ng Citiz ang mga setting at progreso mo sa device na ito. Walang ina-upload. Puwede mong dalhin ang progreso mo o burahin ito.",
   "settings.export": "I-download ang progreso ko",
+  "settings.restore": "I-restore mula sa file",
+  "settings.restored": "Naidagdag mula sa file: {0}. Napanatili ang dati mong progreso.",
+  "settings.restoreUnreadable": "Hindi progreso ng Citiz ang file na iyan. Piliin ang file ng progreso na na-download mo.",
+  "settings.restoreNewer": "Na-save ang file na iyan ng mas bagong bersyon ng Citiz. I-reload ang pahina at subukang muli.",
+  "settings.exportKept": "I-download ang itinabing kopya",
+  "settings.mayExpire": "Binubura ng Safari ang na-save ng isang website kung matagal mo itong hindi binubuksan. Idagdag ang Citiz sa iyong home screen, o i-download paminsan-minsan ang iyong progreso.",
   "settings.delete": "Burahin lahat",
   "settings.deleteConfirm": "Burahin ang lahat ng setting at progreso mula sa device na ito?",
   "settings.deleted": "Nabura na ang lahat ng data ng Citiz mula sa device na ito.",

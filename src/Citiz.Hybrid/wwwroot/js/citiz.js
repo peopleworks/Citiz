@@ -9,7 +9,8 @@
 
   const storage = {
     get: key => safe(() => window.localStorage.getItem(key), null),
-    set: (key, value) => safe(() => window.localStorage.setItem(key, value), undefined),
+    // Says whether it was stored: a full or blocked store throws, and the learner has to know.
+    set: (key, value) => safe(() => { window.localStorage.setItem(key, value); return true; }, false),
     remove: key => safe(() => window.localStorage.removeItem(key), undefined)
   };
 
@@ -139,6 +140,13 @@
       try { URL.revokeObjectURL(url); } catch { /* already released */ }
     }
   };
+
+  // Safari deletes what a site stored after seven days of use without opening the site; a web app on
+  // the home screen is exempt (https://webkit.org/blog/10218/). True only in that case, so nobody
+  // else, including the native apps, is warned about it.
+  storage.mayExpire = () => /^https?:$/.test(window.location.protocol)
+    && /safari/i.test(navigator.userAgent) && !/chrom|crios|fxios|edg|android/i.test(navigator.userAgent)
+    && !navigator.standalone && !window.matchMedia('(display-mode: standalone)').matches;
 
   window.citiz = {
     storage,

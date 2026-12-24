@@ -16,6 +16,12 @@ public sealed record StudyContext(
     IReadOnlyList<ExamVersion> Versions,
     bool ResolvedFromFilingDate)
 {
+    /// <summary>Whether the learner practises the 65/20 list and its rules.</summary>
+    public bool UsesSeniorList(ExamSettings settings) => settings.SeniorConsideration && Version.HasSeniorDesignation;
+
+    /// <summary>The questions the learner is preparing: the whole bank of their version, or its 65/20 list. Every count of questions is over these.</summary>
+    public IReadOnlyList<CivicsQuestion> QuestionsFor(ExamSettings settings) => UsesSeniorList(settings) ? Bank.SeniorQuestions(Version) : Bank.Questions;
+
     /// <summary>The answers to accept for a question right now.</summary>
     public IReadOnlyList<string> AnswersFor(CivicsQuestion question) => question.ResolveAnswers(DynamicAnswers);
 

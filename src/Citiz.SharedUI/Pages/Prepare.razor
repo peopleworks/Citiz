@@ -250,8 +250,8 @@ else
   private string category = string.Empty;
 
   private ExamAdministrationRules Rules => UseSenior ? context!.Version.SeniorConsideration : context!.Version.Standard;
-  private bool UseSenior => Learner.Exam.SeniorConsideration && context!.Version.HasSeniorDesignation;
-  private IReadOnlyList<CivicsQuestion> Pool => UseSenior ? context!.Bank.SeniorQuestions(context.Version) : context!.Bank.Questions;
+  private bool UseSenior => context!.UsesSeniorList(Learner.Exam);
+  private IReadOnlyList<CivicsQuestion> Pool => context!.QuestionsFor(Learner.Exam);
 
   private List<CivicsQuestion> Filtered => context is null ? [] : context.Bank.Questions
     .Where(q => string.IsNullOrEmpty(category) || q.Subcategory == category)

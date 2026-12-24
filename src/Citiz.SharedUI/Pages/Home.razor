@@ -77,7 +77,7 @@
           @MasteredQuestions<span class="muted" style="font-size: 1rem; font-weight: 600"> / @Pool.Count</span>
         </div>
         <progress value="@MasteredQuestions" max="@Math.Max(Pool.Count, 1)" style="width: 100%; margin-block-start: .8rem"></progress>
-        <p class="muted small" style="margin-block-start: .6rem">@SeenQuestions @L.T("home.progressSeen") · @Learner.Progress.Due(DateTimeOffset.UtcNow).Count @L.T("home.progressDue")</p>
+        <p class="muted small" style="margin-block-start: .6rem">@SeenQuestions @L.T("home.progressSeen") · @DueQuestions @L.T("home.progressDue")</p>
       }
     </article>
 
@@ -201,11 +201,12 @@
 
   // The same rules and pool Prepare uses: a 65/20 learner sees 10/6/5 and "x / 20", not the
   // standard numbers, and vocabulary words practiced in Communicate do not count as questions.
-  private bool UseSenior => context is not null && Learner.Exam.SeniorConsideration && context.Version.HasSeniorDesignation;
+  private bool UseSenior => context is not null && context.UsesSeniorList(Learner.Exam);
   private ExamAdministrationRules Rules => UseSenior ? context!.Version.SeniorConsideration : context!.Version.Standard;
-  private IReadOnlyList<CivicsQuestion> Pool => UseSenior ? context!.Bank.SeniorQuestions(context.Version) : context!.Bank.Questions;
+  private IReadOnlyList<CivicsQuestion> Pool => context!.QuestionsFor(Learner.Exam);
   private int MasteredQuestions => Pool.Count(q => Learner.Progress.Get(q.Id)?.IsMastered == true);
   private int SeenQuestions => Pool.Count(q => Learner.Progress.Get(q.Id) is not null);
+  private int DueQuestions => Pool.Count(q => Learner.Progress.Get(q.Id)?.IsDue(DateTimeOffset.UtcNow) == true);
 
   protected override async Task OnInitializedAsync()
   {
@@ -226,18 +227,11 @@
   private void ComputeActivity()
   {
     todayDate = DateOnly.FromDateTime(DateTime.Now);
-    activeDates = Learner.Progress.Items.Select(i => DateOnly.FromDateTime(i.LastPracticedAt.LocalDateTime)).ToHashSet();
+    activeDates = [.. Learner.Progress.Days];
+    streakDays = Learner.Progress.StreakOn(todayDate);
 
     var monday = todayDate.AddDays(-(((int)todayDate.DayOfWeek + 6) % 7));
     weekDays = WeekDayDefs.Select(d => (monday.AddDays(d.Offset), d.LabelKey)).ToList();
-
-    streakDays = 0;
-    var day = todayDate;
-    while (activeDates.Contains(day))
-    {
-      streakDays++;
-      day = day.AddDays(-1);
-    }
   }
 
   private void NextPractice()

@@ -34,13 +34,13 @@
       }
     </nav>
 
-    @if (passport is not null)
+    @if (Passport is { } passport)
     {
       <div class="passport-card">
         <span class="passport-icon" aria-hidden="true">@IconTrophy</span>
         <div class="passport-title">@L.T("home.passport.title")</div>
-        <p class="passport-summary">@L.T("home.passport.summary", passport.Value.Mastered, passport.Value.Total)</p>
-        <progress value="@passport.Value.Mastered" max="@Math.Max(passport.Value.Total, 1)" class="passport-bar"></progress>
+        <p class="passport-summary">@L.T("home.passport.summary", passport.Mastered, passport.Total)</p>
+        <progress value="@passport.Mastered" max="@Math.Max(passport.Total, 1)" class="passport-bar"></progress>
       </div>
     }
   </aside>
@@ -66,6 +66,7 @@
     <main id="main" class="content" tabindex="-1">
       @if (Learner.IsInitialized)
       {
+        <ProgressNotice />
         @Body
       }
       else
@@ -127,12 +128,52 @@
     new("games", "nav.games", IconGamepad),
   ];
 
-  private (int Mastered, int Total)? passport;
+  private StudyContext? context;
+  private ExamSettings? contextExam;
+
+  // Counted when it is drawn, over the same questions Home counts: words are not questions, and an
+  // answer given a moment ago is already part of it.
+  private (int Mastered, int Total)? Passport
+  {
+    get
+    {
+      if (context is null)
+      {
+        return null;
+      }
+
+      var questions = context.QuestionsFor(Learner.Exam);
+      return (questions.Count(q => Learner.Progress.Get(q.Id)?.IsMastered == true), questions.Count);
+    }
+  }
 
   protected override void OnInitialized()
   {
     L.Changed += StateHasChanged;
-    Learner.Changed += StateHasChanged;
+    Learner.Changed += OnLearnerChanged;
+  }
+
+  // Another test version means another set of questions; any other change only needs a redraw.
+  private void OnLearnerChanged()
+  {
+    StateHasChanged();
+    if (contextExam is not null && Learner.Exam != contextExam)
+    {
+      _ = InvokeAsync(async () => { await LoadContextAsync(); StateHasChanged(); });
+    }
+  }
+
+  private async Task LoadContextAsync()
+  {
+    contextExam = Learner.Exam;
+    try
+    {
+      context = await Study.GetContextAsync();
+    }
+    catch (Exception ex) when (ex is HttpRequestException or FileNotFoundException)
+    {
+      context = null;
+    }
   }
 
   protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -146,23 +187,13 @@
     // first render commits (unlike WASM, where it's available immediately) — so this runs here
     // instead of OnInitializedAsync, which is correct for every host.
     await Learner.InitializeAsync();
-
-    try
-    {
-      var context = await Study.GetContextAsync();
-      passport = (Learner.Progress.MasteredCount, context.Bank.Count);
-    }
-    catch (Exception ex) when (ex is HttpRequestException or FileNotFoundException)
-    {
-      passport = null;
-    }
-
+    await LoadContextAsync();
     StateHasChanged();
   }
 
   public void Dispose()
   {
     L.Changed -= StateHasChanged;
-    Learner.Changed -= StateHasChanged;
+    Learner.Changed -= OnLearnerChanged;
   }
 }

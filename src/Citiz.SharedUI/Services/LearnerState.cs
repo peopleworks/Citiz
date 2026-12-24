@@ -34,12 +34,17 @@ public sealed class LearnerState(BrowserStorage storage, LocalizationService loc
     private const string ProfileKey = "citiz.profile";
     private const string ExamKey = "citiz.exam";
     private const string ProgressKey = "citiz.progress";
+    private const string KeptProgressKey = "citiz.progress.kept";
     private const string NameKey = "citiz.name";
     private const string ThemeKey = "citiz.theme";
     private const string AudioOfferKey = "citiz.audio.offer";
 
     // The packs whose one-time offer the learner answered "Not now", kept comma-separated under AudioOfferKey.
     private HashSet<string> dismissedAudioOffers = new(StringComparer.Ordinal);
+
+    // Whether storage held progress the last time this page looked. If it did and now it does not, the
+    // learner deleted it from another tab, and this one must not bring it back.
+    private bool progressIsStored;
 
     /// <summary>Raised after settings or progress change.</summary>
     public event Action? Changed;
@@ -49,6 +54,15 @@ public sealed class LearnerState(BrowserStorage storage, LocalizationService loc
 
     /// <summary>The learner's progress.</summary>
     public ProgressLedger Progress { get; private set; } = new();
+
+    /// <summary>Whether the last attempt to save progress was refused by the browser. Everything practised since is only in this page.</summary>
+    public bool ProgressNotSaved { get; private set; }
+
+    /// <summary>Whether there is stored progress this version could not read, set aside instead of written over.</summary>
+    public bool HasKeptProgress { get; private set; }
+
+    /// <summary>Whether that happened since the app was opened. The learner is told once; the copy stays available in Settings.</summary>
+    public bool SetProgressAsideNow { get; private set; }
 
     /// <summary>What the learner wants to be called, for the Home greeting. Never sent anywhere.</summary>
     public string? Name { get; private set; }
@@ -86,7 +100,7 @@ public sealed class LearnerState(BrowserStorage storage, LocalizationService loc
         await ApplyDocumentLanguageAsync();
 
         Exam = Deserialize(await storage.GetAsync(ExamKey), WebJsonContext.Default.ExamSettings) ?? ExamSettings.Empty;
-        Progress = new ProgressLedger(ProgressSnapshot.FromJson(await storage.GetAsync(ProgressKey)));
+        await LoadProgressAsync();
         Name = NormalizeName(await storage.GetAsync(NameKey));
 
         var theme = await storage.GetAsync(ThemeKey);
@@ -150,19 +164,101 @@ public sealed class LearnerState(BrowserStorage storage, LocalizationService loc
     /// <summary>Records one practice attempt and persists the ledger.</summary>
     public async Task RecordAsync(string itemId, bool correct)
     {
-        Progress.Record(itemId, correct, DateTimeOffset.UtcNow);
+        await TakeStoredProgressAsync();
+        Progress.Record(itemId, correct, DateTimeOffset.Now);
         await SaveProgressAsync();
-    }
-
-    /// <summary>Persists the ledger.</summary>
-    public async Task SaveProgressAsync()
-    {
-        await storage.SetAsync(ProgressKey, Progress.ToSnapshot().ToJson());
-        Changed?.Invoke();
     }
 
     /// <summary>The learner's data as a portable JSON document.</summary>
     public string Export() => Progress.ToSnapshot().ToJson();
+
+    /// <summary>The progress that was set aside, exactly as it was found, or <c>null</c>.</summary>
+    public ValueTask<string?> ExportKeptAsync() => storage.GetAsync(KeptProgressKey);
+
+    /// <summary>
+    /// Adds the progress in a file written by <see cref="Export"/> to what is already here. Nothing is
+    /// removed: per item, the copy practised last wins. Returns how reading the file went and how many
+    /// items it added or updated.
+    /// </summary>
+    public async Task<(ProgressReadStatus Status, int Items)> RestoreAsync(string? json)
+    {
+        var file = ProgressSnapshot.Read(json);
+        if (file.Status != ProgressReadStatus.Read)
+        {
+            return (file.Status, 0);
+        }
+
+        await TakeStoredProgressAsync();
+        var items = Progress.Merge(file.Snapshot);
+        await SaveProgressAsync();
+        return (file.Status, items);
+    }
+
+    // First load. Progress that a past version set aside comes back by itself once it can be read.
+    private async Task LoadProgressAsync()
+    {
+        Progress = new ProgressLedger();
+        await TakeStoredProgressAsync();
+
+        var kept = await storage.GetAsync(KeptProgressKey);
+        HasKeptProgress = kept is not null;
+        if (ProgressSnapshot.Read(kept) is { Status: ProgressReadStatus.Read } readable)
+        {
+            Progress.Merge(readable.Snapshot);
+            await SaveProgressAsync();
+            if (!ProgressNotSaved)
+            {
+                await storage.RemoveAsync(KeptProgressKey);
+                HasKeptProgress = false;
+            }
+        }
+    }
+
+    // Another tab may have saved since this page loaded. Reading before writing keeps both.
+    private async Task TakeStoredProgressAsync()
+    {
+        var json = await storage.GetAsync(ProgressKey);
+        if (json is null)
+        {
+            if (progressIsStored)
+            {
+                Progress.Clear();
+                progressIsStored = false;
+            }
+
+            return;
+        }
+
+        progressIsStored = true;
+        var stored = ProgressSnapshot.Read(json);
+        if (!stored.MustBeKept)
+        {
+            Progress.Merge(stored.Snapshot);
+        }
+        else if (await SetAsideAsync(json))
+        {
+            await storage.RemoveAsync(ProgressKey);
+            progressIsStored = false;
+        }
+    }
+
+    // One copy is kept. If there already is one, the longer of the two holds more of the learner's work.
+    private async Task<bool> SetAsideAsync(string json)
+    {
+        var kept = await storage.GetAsync(KeptProgressKey);
+        HasKeptProgress = kept?.Length >= json.Length || await storage.SetAsync(KeptProgressKey, json);
+        SetProgressAsideNow |= HasKeptProgress;
+        return HasKeptProgress;
+    }
+
+    private async Task SaveProgressAsync()
+    {
+        // Something unreadable is still there and could not be set aside: better not saved than deleted.
+        var inTheWay = ProgressSnapshot.Read(await storage.GetAsync(ProgressKey)).MustBeKept;
+        ProgressNotSaved = inTheWay || !await storage.SetAsync(ProgressKey, Progress.ToSnapshot().ToJson());
+        progressIsStored |= !ProgressNotSaved;
+        Changed?.Invoke();
+    }
 
     /// <summary>Deletes everything Citiz stored in this browser.</summary>
     public async Task ClearAllAsync()
@@ -170,12 +266,17 @@ public sealed class LearnerState(BrowserStorage storage, LocalizationService loc
         await storage.RemoveAsync(ProfileKey);
         await storage.RemoveAsync(ExamKey);
         await storage.RemoveAsync(ProgressKey);
+        await storage.RemoveAsync(KeptProgressKey);
         await storage.RemoveAsync(NameKey);
         await storage.RemoveAsync(ThemeKey);
         await storage.RemoveAsync(AudioOfferKey);
         dismissedAudioOffers.Clear();
         Exam = ExamSettings.Empty;
         Progress = new ProgressLedger();
+        progressIsStored = false;
+        ProgressNotSaved = false;
+        HasKeptProgress = false;
+        SetProgressAsideNow = false;
         Name = null;
         Theme = null;
         await storage.ApplyThemeAsync(null);

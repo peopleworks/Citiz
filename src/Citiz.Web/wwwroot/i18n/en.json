@@ -58,6 +58,8 @@
 
   "privacy.local": "Runs on your device",
   "privacy.localTitle": "Citiz runs entirely on your device. Your progress stays here and nothing is uploaded.",
+  "progress.notSaved": "This device did not let Citiz save your progress. Download it in Settings before you close this page.",
+  "progress.kept": "Citiz found saved progress on this device that it could not read. It was set aside, not deleted: you can download that copy in Settings.",
 
   "footer.notice": "Independent educational tool. Not affiliated with USCIS. Not legal advice.",
 
@@ -239,6 +241,12 @@
   "settings.data": "Your data",
   "settings.dataHint": "Citiz keeps your settings and progress on this device. Nothing is uploaded. You can take your progress with you or delete it.",
   "settings.export": "Download my progress",
+  "settings.restore": "Restore from a file",
+  "settings.restored": "Added from the file: {0}. What you already had was kept.",
+  "settings.restoreUnreadable": "That file is not Citiz progress. Choose the one you got with “Download my progress”.",
+  "settings.restoreNewer": "That file was saved by a newer version of Citiz. Reload the page and try again.",
+  "settings.exportKept": "Download the copy that was set aside",
+  "settings.mayExpire": "Safari deletes what a website saved if you do not open it for a while. Add Citiz to your home screen, or download your progress from time to time.",
   "settings.delete": "Delete everything",
   "settings.deleteConfirm": "Delete all settings and progress from this device?",
   "settings.deleted": "All Citiz data was deleted from this device.",

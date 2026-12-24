@@ -21,7 +21,7 @@ is the learner-facing summary.
 | Vocabulary lists, capsules | Local | Same |
 | Interface translations | Local | Static JSON under `/i18n` |
 | Answer checking | Local | `AnswerMatcher` compiled into the WebAssembly bundle; `NoAiFallbackService` declares `AiExecutionClass.Local` |
-| Progress, spaced review, settings | Local | `localStorage`; exportable and deletable in Settings |
+| Progress, spaced review, settings | Local | `localStorage`; can be downloaded, restored from the file and deleted in Settings |
 | Reading text aloud | Local or browser service | Native text-to-speech in the mobile apps; in the browser the Web Speech API, where `SpeechService.IsLocalVoiceAsync` reports whether the chosen voice is on-device and the interface says so |
 | Question and word recordings (audio packs) | Local, after one download the learner starts | `content/audio/packs.json` lists packs; the learner downloads a whole pack once from the pack's host (Settings › Audio or the one-time offer) and it stays on the device: Cache Storage in the browser, app data in the native app. The host sees one download, never which question is studied. Without a pack, the device voice is used. Official recordings (USCIS, public domain) and the synthetic Citiz voice (generated once by the maintainer with ElevenLabs; no learner ever calls ElevenLabs) are labelled everywhere they play |
 | Speech recognition | — | Not built. Will be a browser service where available, disclosed; cloud only as opt-in |
