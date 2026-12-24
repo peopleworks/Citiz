@@ -26,21 +26,23 @@ Three more are about what comes next: [#33](https://github.com/peopleworks/Citiz
 apps), [#34](https://github.com/peopleworks/Citiz/issues/34) (translations) and
 [#35](https://github.com/peopleworks/Citiz/issues/35) (sentences).
 
-What was **not** found matters too. No official answer was found wrong, no request leaves the device
-beyond what the privacy policy says, and the answer checker resisted the cases tried against it.
+What was **not** found matters too: no request that the privacy policy does not mention, and no wrong
+answer accepted among the cases tried against the checker. The question banks were not compared with
+USCIS again; that was done in September and October (`content/exams/VERIFICATION.md`).
 
 ## How it was done
 
 1. **Read everything first**: code, content, decision records, roadmap and changelog. The list of what
    is already done or already planned avoids proposing it again.
 2. **Reproduce before claiming.** Each failure was seen happening, in the interface or in the engine,
-   before it was written down. Two suspicions did not survive that and are not here.
+   before it was written down. What did not hold up is not here: the recordings, for example, never say
+   an officeholder's name.
 3. **Try the obvious fix too.** For the interview date, "never wait longer than a quarter of the time
    left" sounded right and asked for more than 120 questions a day in the last week.
 4. **Search outside only for what changes a decision**: the date a Congress begins, what Safari deletes,
    what is known about spacing, how GitHub treats scheduled workflows.
-5. **One problem, one pull request**, each with a test that fails without the fix, and then all of them
-   merged together and tested again.
+5. **One problem, one pull request**, with its tests, and then all of them merged together and tested
+   again.
 
 A way to look at the shared interface without building WebAssembly: a small Blazor Server project that
 references `Citiz.SharedUI` and serves `content/` and `i18n/`. It takes seconds to start and runs the
