@@ -11,6 +11,13 @@ updates:
         patterns: ["Microsoft.*", "System.*"]
       tests:
         patterns: ["xunit*", "coverlet*", "Microsoft.NET.Test.Sdk"]
+    # The app targets .NET 10 (LTS). A security patch of 10.0.x must not have to wait for, or arrive
+    # mixed with, a move to the next major version: that is its own change, made on purpose.
+    ignore:
+      - dependency-name: "Microsoft.AspNetCore.*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types: ["version-update:semver-major"]
     labels: [dependencies]
 
   - package-ecosystem: github-actions
