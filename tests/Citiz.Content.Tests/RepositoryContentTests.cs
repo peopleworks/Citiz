@@ -67,6 +67,25 @@ public sealed class RepositoryContentTests
         }
     }
 
+    /// <summary>A new Congress convenes on January 3 of every odd year (20th Amendment, section 1), and an inauguration is on January 20.</summary>
+    [Fact]
+    public async Task Offices_filled_on_a_known_date_carry_it()
+    {
+        var answers = await Repository().GetDynamicAnswersAsync();
+
+        foreach (var key in new[] { "speaker-of-the-house", "state-senator", "state-representative" })
+        {
+            var date = answers[key].ChangeExpectedOn;
+            Assert.True(date is { Month: 1, Day: 3 } && date.Value.Year % 2 == 1, $"{key}: {date}");
+        }
+
+        foreach (var key in new[] { "president", "vice-president", "president-party" })
+        {
+            var date = answers[key].ChangeExpectedOn;
+            Assert.True(date is { Month: 1, Day: 20 } && date.Value.Year % 4 == 1, $"{key}: {date}");
+        }
+    }
+
     [Fact]
     public async Task The_supreme_law_of_the_land_is_the_constitution_in_both_versions()
     {

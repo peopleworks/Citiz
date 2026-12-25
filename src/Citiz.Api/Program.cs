@@ -72,7 +72,7 @@ api.MapGet("/exams/{versionId}/questions", async (string versionId, ContentRepos
 });
 
 api.MapGet("/exams/dynamic-answers", async (ContentRepository content, CancellationToken ct) =>
-    Results.Ok((await content.GetDynamicAnswersAsync(ct)).Values));
+    Results.Ok((await content.GetDynamicAnswersAsync(ct)).AsOf(DateOnly.FromDateTime(DateTime.UtcNow)).Values));
 
 api.MapGet("/english/vocabulary/{kind}", async (string kind, ContentRepository content, CancellationToken ct) =>
     Enum.TryParse<VocabularyKind>(kind, ignoreCase: true, out var parsed)

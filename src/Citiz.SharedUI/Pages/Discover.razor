@@ -158,7 +158,7 @@ else
 
     try
     {
-      var dynamicAnswers = await Content.GetDynamicAnswersAsync();
+      var dynamicAnswers = (await Content.GetDynamicAnswersAsync()).AsOf(DateOnly.FromDateTime(DateTime.Now));
       var banks = new Dictionary<string, QuestionBank>(StringComparer.Ordinal);
       foreach (var id in topic.RelatedQuestionIds)
       {

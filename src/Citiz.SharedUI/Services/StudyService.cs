@@ -6,7 +6,7 @@ namespace Citiz.SharedUI.Services;
 /// <summary>The exam the learner is preparing for, fully loaded.</summary>
 /// <param name="Version">The version.</param>
 /// <param name="Bank">Its question bank.</param>
-/// <param name="DynamicAnswers">Current dynamic answers.</param>
+/// <param name="DynamicAnswers">The dynamic answers as they can be stated today.</param>
 /// <param name="Versions">Every version, for the picker.</param>
 /// <param name="ResolvedFromFilingDate">Whether the version came from the learner's filing date rather than an explicit choice or the default.</param>
 public sealed record StudyContext(
@@ -50,7 +50,8 @@ public sealed class StudyService(ContentRepository content, LearnerState learner
         version ??= versions.FirstOrDefault(v => v.IsCurrent) ?? versions[0];
 
         var bank = await content.GetQuestionBankAsync(version.Id, cancellationToken);
-        var dynamicAnswers = await content.GetDynamicAnswersAsync(cancellationToken);
+        // An answer whose date has passed is not an answer until someone verifies it again.
+        var dynamicAnswers = (await content.GetDynamicAnswersAsync(cancellationToken)).AsOf(DateOnly.FromDateTime(DateTime.Now));
         return new StudyContext(version, bank, dynamicAnswers, versions, fromFilingDate);
     }
 }

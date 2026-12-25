@@ -173,6 +173,7 @@ The log of what was compared, and the decisions taken, is
       "acceptedAnswers": ["Donald J. Trump", "Donald Trump", "Trump"],
       "since": "2025-01-20",
       "verifiedOn": null,
+      "changeExpectedOn": "2029-01-20",
       "lookupHint": null,
       "reviewStatus": "needs-review",
       "sources": []
@@ -197,6 +198,17 @@ The log of what was compared, and the decisions taken, is
 entries carry a `lookupHint` telling the learner where to find their own answer, because Citiz does not
 ask where you live. `acceptedAnswers` lists exactly the forms USCIS accepts on its *Check for Test
 Updates* page; the office's own site confirms the holder.
+
+`changeExpectedOn` is the next date on which the office is filled again, when the calendar already says
+so: January 3 of an odd year for a new Congress (the Speaker, senators and representatives), January 20
+after a presidential election. Leave it out when no date is known, as for the Chief Justice. It is not a
+prediction that the holder will change, only the day after which nobody has checked:
+
+- In the 60 days before it, the app tells the learner that the answer may change on that date.
+- From that date until `verifiedOn` is that date or later, the app stops stating the answer. It shows
+  who was last verified, as that, links the official page, does not grade against the old name and does
+  not build multiple choice on it. `citiz content validate` warns the maintainer.
+- When you verify it again, set `verifiedOn` **and** the next `changeExpectedOn`.
 
 ## `english/*-vocabulary.json`
 

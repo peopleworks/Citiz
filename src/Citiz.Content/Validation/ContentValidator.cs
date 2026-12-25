@@ -74,14 +74,18 @@ public sealed partial class ContentValidator
 {
     private readonly ContentRepository _repository;
     private readonly IContentStore _store;
+    private readonly TimeProvider _time;
     private readonly List<ContentIssue> _issues = [];
     private readonly List<ReviewSummary> _reviews = [];
 
     /// <summary>Creates a validator over <paramref name="store"/>.</summary>
-    public ContentValidator(IContentStore store)
+    /// <param name="store">The content to check.</param>
+    /// <param name="timeProvider">The clock that decides whether a dated answer is overdue; the system clock by default.</param>
+    public ContentValidator(IContentStore store, TimeProvider? timeProvider = null)
     {
         ArgumentNullException.ThrowIfNull(store);
         _store = store;
+        _time = timeProvider ?? TimeProvider.System;
         _repository = new ContentRepository(store);
     }
 
@@ -317,6 +321,7 @@ public sealed partial class ContentValidator
     {
         const string path = ContentPaths.DynamicAnswers;
         var referenced = banks.SelectMany(b => b.Questions).Where(q => q.IsDynamic).Select(q => q.DynamicAnswerKey!).ToHashSet(StringComparer.Ordinal);
+        var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
         foreach (var answer in answers.Values)
         {
@@ -337,6 +342,17 @@ public sealed partial class ContentValidator
             else if (answer.LookupHint is null)
             {
                 Warning(path, $"{where} varies by learner but gives no lookupHint.");
+            }
+
+            // Warnings, not errors: a date passing must not turn every unrelated pull request red. The
+            // app protects the learner by itself (DynamicAnswer.AsOf); this tells the maintainer.
+            if (answer.IsOverdue(today))
+            {
+                Warning(path, $"{where} was due to change on {answer.ChangeExpectedOn:yyyy-MM-dd} and has not been verified since; learners are sent to the official source until it is.");
+            }
+            else if (answer.ChangeExpectedOn is { } passed && passed <= today)
+            {
+                Warning(path, $"{where} still carries changeExpectedOn {passed:yyyy-MM-dd}, which has passed; record the next date, or null if none is known.");
             }
 
             if (!referenced.Contains(answer.Key))

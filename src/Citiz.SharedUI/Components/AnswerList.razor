@@ -5,7 +5,8 @@
    on an officeholder or the learner's state, and the recordings when a pack is on the device: the
    official USCIS track (question and answers, so only here, after the reveal) or per-answer clips
    of the synthetic voice. Never invents an answer: an unresolved dynamic question says so and
-   points to the official lookup. *@
+   points to the official lookup. An answer whose date has passed (DynamicAnswer.AsOf) is one of
+   those: it names what was last verified, as that, and links the official page. *@
 <div class="answer-list">
   @if (Answers.Count > 0)
   {
@@ -25,12 +26,21 @@
       }
     </ul>
   }
+  else if (Dynamic is { LastVerifiedHolder: { } lastHolder, ChangeExpectedOn: { } changedOn })
+  {
+    <p class="notice warn">@L.T("prepare.dynamicOverdue", Day(changedOn), lastHolder, Day(Dynamic.VerifiedOn))</p>
+    <SourceLine Sources="Dynamic.Sources" />
+  }
   else if (Dynamic is not null)
   {
     <p class="answer-label">@L.T("prepare.answerVaries")</p>
     @if (Dynamic.LookupHint is not null)
     {
       <p>@Dynamic.LookupHint</p>
+    }
+    @if (Dynamic is { ReviewStatus: ReviewStatus.Outdated, ChangeExpectedOn: { } mayHaveChangedOn })
+    {
+      <p class="notice warn">@L.T("prepare.dynamicOverdueOwn", Day(mayHaveChangedOn))</p>
     }
   }
   else
@@ -43,7 +53,16 @@
     <p class="muted small">
       @L.T("prepare.dynamicNotice", Dynamic.Office)
       <ReviewBadge Status="Dynamic.ReviewStatus" />
+      @if (Dynamic.VerifiedOn is not null)
+      {
+        <span>&nbsp;@Day(Dynamic.VerifiedOn)</span>
+      }
     </p>
+  }
+
+  @if (Dynamic is { ChangeExpectedOn: { } changesOn } && Dynamic.ChangesWithin(Today, NoticeDays))
+  {
+    <p class="notice warn">@L.T("prepare.dynamicSoon", Day(changesOn))</p>
   }
 
   @if (!string.IsNullOrEmpty(Question.Note))
@@ -70,6 +89,12 @@
   [Parameter, EditorRequired] public IReadOnlyList<string> Answers { get; set; } = [];
   [Parameter] public DynamicAnswer? Dynamic { get; set; }
   [Parameter] public string? VersionName { get; set; }
+
+  // How long before a known change the learner is told: the weeks an interview is scheduled ahead.
+  private const int NoticeDays = 60;
+
+  private static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+  private static string Day(DateOnly? date) => date?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
 
   private (AudioPack Pack, AudioClip Clip)? recording;
   private bool[] answerClips = [];

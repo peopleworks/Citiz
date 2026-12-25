@@ -1,3 +1,4 @@
+using System.Globalization;
 using Citiz.Content.Validation;
 using Citiz.Testing;
 
@@ -107,6 +108,37 @@ public sealed class ContentValidatorTests
         var report = await new ContentValidator(store).ValidateAsync();
 
         Assert.Contains(report.Issues, i => i.Severity == ContentIssueSeverity.Error && i.Message.Contains("'emperor'", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("2026-12-24", null)] // before the date: nothing to say
+    [InlineData("2027-01-03", "has not been verified since")] // the day itself already counts
+    [InlineData("2027-02-10", "has not been verified since")]
+    public async Task An_answer_past_its_date_is_a_warning_until_it_is_verified_again(string today, string? expected)
+    {
+        var store = Valid().With(ContentPaths.DynamicAnswers, DynamicAnswers.Replace("\"verifiedOn\": null, \"lookupHint\"", "\"verifiedOn\": \"2026-09-01\", \"changeExpectedOn\": \"2027-01-03\", \"lookupHint\"", StringComparison.Ordinal));
+
+        var report = await new ContentValidator(store, new FixedClock(today)).ValidateAsync();
+
+        Assert.True(report.IsValid, "a date passing must not break the build");
+        Assert.Equal(expected is not null, report.Issues.Any(i => i.Severity == ContentIssueSeverity.Warning && i.Message.Contains(expected ?? "changeExpectedOn", StringComparison.Ordinal)));
+    }
+
+    [Fact]
+    public async Task A_verified_answer_that_kept_its_old_date_is_a_warning()
+    {
+        var store = Valid().With(ContentPaths.DynamicAnswers, DynamicAnswers.Replace("\"verifiedOn\": null, \"lookupHint\"", "\"verifiedOn\": \"2027-01-04\", \"changeExpectedOn\": \"2027-01-03\", \"lookupHint\"", StringComparison.Ordinal));
+
+        var report = await new ContentValidator(store, new FixedClock("2027-01-05")).ValidateAsync();
+
+        Assert.Contains(report.Issues, i => i.Severity == ContentIssueSeverity.Warning && i.Message.Contains("record the next date", StringComparison.Ordinal));
+    }
+
+    private sealed class FixedClock(string date) : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow() => new(DateOnly.Parse(date, CultureInfo.InvariantCulture), new TimeOnly(12, 0), TimeSpan.Zero);
     }
 
     [Fact]
